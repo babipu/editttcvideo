@@ -60,7 +60,7 @@ json.dump(data, open(f"{PUB}/map.json", "w"))
 print("Trà Bồng centroid lon/lat", round(lon_c, 4), round(lat_c, 4), "islands", {k: len(v) for k, v in islands.items()})
 
 # ---------- fonts ----------
-FONTS = {"light": "adineuepro_light.otf", "regular": "adineuepro_regular.otf", "bold": "adineuepro_bold.otf"}
+FONTS = {"light": "adidasFG-Bold.otf", "regular": "adidasFG-Bold.otf", "bold": "adidasFG-CompressedBold.otf"}
 metrics = {}
 for key, fn in FONTS.items():
     shutil.copy(f"{REPO}/{fn}", f"{PUB}/{fn}")

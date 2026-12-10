@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {
-  AbsoluteFill, cancelRender, continueRender, delayRender, Easing, interpolate,
+  AbsoluteFill, Img, cancelRender, continueRender, delayRender, Easing, interpolate,
   staticFile, useCurrentFrame,
 } from 'remotion';
 
@@ -13,9 +13,9 @@ const SHADOW = '0 2px 14px rgba(0,0,0,0.38), 0 0 3px rgba(0,0,0,0.25)';
 
 // ---------- fonts (adidas, from repo) ----------
 const FONTS = [
-  {family: 'AdiLight', file: 'adineuepro_light.otf', key: 'light'},
-  {family: 'AdiRegular', file: 'adineuepro_regular.otf', key: 'regular'},
-  {family: 'AdiBold', file: 'adineuepro_bold.otf', key: 'bold'},
+  {family: 'AdiLight', file: 'adidasFG-Bold.otf', key: 'light'},
+  {family: 'AdiRegular', file: 'adidasFG-Bold.otf', key: 'regular'},
+  {family: 'AdiBold', file: 'adidasFG-CompressedBold.otf', key: 'bold'},
 ] as const;
 type W = 'light' | 'regular' | 'bold';
 const FAMILY: Record<W, string> = {light: 'AdiLight', regular: 'AdiRegular', bold: 'AdiBold'};
@@ -53,7 +53,7 @@ const COMPOSE: Record<string, [string, string[]]> = {
   'Ư': ['U', ['horn']], 'Ờ': ['O', ['horn', 'graveCap']],
   'ư': ['u', ['hornLow']], 'ờ': ['o', ['hornLow', 'graveLow']],
 };
-const STROKE: Record<W, number> = {light: 52, regular: 72, bold: 118};
+const STROKE: Record<W, number> = {light: 105, regular: 105, bold: 110};
 
 const VnText: React.FC<{text: string; w: W; fm: Record<W, FM>; color?: string}> = ({text, w, fm, color = CREAM}) => {
   const m = fm[w];
@@ -110,7 +110,7 @@ const Fade: React.FC<{from: number; to: number; inDur?: number; outDur?: number;
 const ActText: React.FC<{from: number; to: number; text: string}> = ({from, to, text}) => (
   <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 150}}>
     <Fade from={from} to={to} style={{
-      fontFamily: FAMILY.light, fontSize: 54, color: CREAM, textShadow: SHADOW, letterSpacing: 1,
+      fontFamily: FAMILY.light, fontSize: 56, color: CREAM, textShadow: SHADOW, letterSpacing: 0.5,
       textAlign: 'center', maxWidth: 1350, lineHeight: 1.25, textWrap: 'balance' as never,
     }}>{text}</Fade>
   </AbsoluteFill>
@@ -184,29 +184,14 @@ const MapScene: React.FC<{map: MapData; fm: Record<W, FM>}> = ({map, fm}) => {
   );
 };
 
-// ---------- end card 3:28–3:36 ----------
+// ---------- end card 3:28–3:36: user-supplied image ----------
 const EndCard: React.FC = () => {
   const t = useCurrentFrame() / FPS;
   if (t < 208) return null;
-  const bg = interpolate(t, [208, 208.8], [0, 1], {extrapolateRight: 'clamp', easing: ease});
+  const a = interpolate(t, [208, 208.8], [0, 1], {extrapolateRight: 'clamp', easing: ease});
   return (
-    <AbsoluteFill>
-      <AbsoluteFill style={{opacity: bg, background: `radial-gradient(ellipse at 50% 40%, #2B2119 0%, ${BG} 65%, #140F0B 100%)`}} />
-      <AbsoluteFill style={{alignItems: 'center', paddingTop: 170}}>
-        <Fade from={208.5} to={TOTAL} hold style={{fontFamily: FAMILY.bold, fontSize: 78, color: CREAM, letterSpacing: 4, textShadow: SHADOW}}>
-          LET'S KEEP THE WARMTH GOING.
-        </Fade>
-        <Fade from={209.3} to={TOTAL} hold style={{fontFamily: FAMILY.light, fontSize: 44, color: SUN, marginTop: 22, textShadow: SHADOW}}>
-          Be part of our next journey.
-        </Fade>
-        <Fade from={210} to={TOTAL} hold style={{marginTop: 60, display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
-          <div id="qr-slot" style={{width: 320, height: 320, border: `3px dashed ${CREAM}`, borderRadius: 12, display: 'flex',
-            alignItems: 'center', justifyContent: 'center', fontFamily: FAMILY.light, fontSize: 34, color: CREAM, background: 'rgba(245,240,230,0.06)'}}>
-            [QR CODE]
-          </div>
-          <div style={{fontFamily: FAMILY.bold, fontSize: 40, color: CREAM, letterSpacing: 8, marginTop: 28, textShadow: SHADOW}}>SCAN TO GIVE</div>
-        </Fade>
-      </AbsoluteFill>
+    <AbsoluteFill style={{opacity: a, backgroundColor: '#000'}}>
+      <Img src={staticFile('endcard.jpg')} style={{width: 1920, height: 1080, objectFit: 'contain'}} />
     </AbsoluteFill>
   );
 };
@@ -227,7 +212,7 @@ export const Film: React.FC = () => {
     <AbsoluteFill style={{backgroundColor: 'transparent'}}>
       <MapScene map={a.map} fm={a.fm} />
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
-        <Fade from={6.3} to={10.3} inDur={0.8} outDur={0.8} style={{fontFamily: FAMILY.bold, fontSize: 94, color: CREAM, letterSpacing: 6,
+        <Fade from={6.3} to={10.3} inDur={0.8} outDur={0.8} style={{fontFamily: FAMILY.bold, fontSize: 120, color: CREAM, letterSpacing: 3,
           textShadow: SHADOW, textAlign: 'center', lineHeight: 1.15}}>
           A LITTLE WARMTH.<br />A BIGGER HOPE.
         </Fade>
