@@ -29,7 +29,7 @@ for ln in open(f"{REPO}/VO_TIMING.md", encoding="utf-8"):
     m, s = c[1].split(":")
     n = int(c[0].split("_")[1])
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
-                                f"{REPO}/vo_{n}.mp3"], capture_output=True, text=True).stdout)
+                                f"/home/user/edit/v3/vo_v3/vo_{n}.wav"], capture_output=True, text=True).stdout)
     rows.append(dict(n=n, start=int(m) * 60 + int(s), dur=dur, text=c[4].replace("\\|", "|")))
 assert len(rows) == 12
 
@@ -43,17 +43,18 @@ vo = ramp_expr(VO_IV, 0.35)
 r3 = ramp_expr(R3_IV, 0.4)
 
 ORIG_DB = f"(-6+5*{r3}-10*{vo})"
+MUTE = ramp_expr([(28.5, 31.5)], 0.08)   # user: mute original sound 0:28.5–0:31.5
 MUSIC_DB = f"(-8-12*{vo}-7*{r3})"
 SAD = f"{REPO}/Sad Emotional Piano by Cold Cinema [No Copyright Music] _ Hopeful - Cold Cinema _ No Copyright Music.mp3"
 UP = f"{REPO}/Uplifting Orchestra  Inspirational Background Music for Video by ProLuxeStudio - ProLuxeStudio.mp3"
 inputs = ["-i", motion, "-i", SAD, "-i", UP]
-fc = [f"[0:a]volume='pow(10,{ORIG_DB}/20)':eval=frame[orig]",
+fc = [f"[0:a]volume='pow(10,{ORIG_DB}/20)*(1-{MUTE})':eval=frame[orig]",
       "[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:143,afade=t=in:d=3,afade=t=out:st=139.5:d=3[sad]",
       "[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:77,afade=t=in:d=3,afade=t=out:st=69.5:d=7,adelay=139500:all=1[up]",
       f"[sad][up]amix=inputs=2:normalize=0,apad,atrim=0:{TOTAL},volume='pow(10,{MUSIC_DB}/20)':eval=frame[mus]"]
 vl = []
 for i, r in enumerate(rows):
-    inputs += ["-i", f"{REPO}/vo_{r['n']}.mp3"]
+    inputs += ["-i", f"/home/user/edit/v3/vo_v3/vo_{r['n']}.wav"]
     fc.append(f"[{3 + i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2:LRA=7,aresample=48000,"
               f"adelay={int(r['start'] * 1000)}:all=1[vo{i}]")
     vl.append(f"[vo{i}]")
@@ -67,7 +68,7 @@ st = run(["ffmpeg", "-v", "info", *inputs, "-filter_complex", graph + ";[mix]lou
 meas = json.loads(st[st.rindex("{"): st.rindex("}") + 1])
 ln2 = (f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={meas['input_i']}:measured_TP={meas['input_tp']}:"
        f"measured_LRA={meas['input_lra']}:measured_thresh={meas['input_thresh']}:offset={meas['target_offset']}:linear=true")
-final = f"{V3}/final_v1.mp4"
+final = f"{V3}/final_v3.mp4"
 run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", graph + f";[mix]{ln2},aresample=48000[o]",
      "-map", "0:v", "-map", "[o]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
      "-t", str(TOTAL), "-movflags", "+faststart", final])

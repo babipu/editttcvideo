@@ -120,7 +120,7 @@ for act, items in PLAN.items():
     for idx, start in items:
         txt = " ".join(sents[i] for i in idx); used += idx
         w = nwords(txt); dur = w / 2.5
-        real = float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f"{REPO}/vo_{n+1}.mp3"],capture_output=True,text=True).stdout)
+        real = float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f"/home/user/edit/v3/vo_v3/vo_{n+1}.wav"],capture_output=True,text=True).stdout)
         end = start + max(dur, real)
         win = next((x for x in WIN if x[0] <= start < x[1]), None)
         if not win or start - win[0] < 0.5 - 1e-9 or win[1] - end < 0.5 - 1e-9:
@@ -136,7 +136,7 @@ if problems: sys.exit("VO không vừa khung:\n" + "\n".join(problems))
 def cell(s): return str(s).replace("|", "\\|")
 out = ["# VO TIMING – A LITTLE WARMTH. A BIGGER HOPE.", "",
        "Timeline mới: bản đồ 0:00–0:06 → rough_v2 (0:06–3:28) → khung kết 3:28–3:36.",
-       "Thời gian đọc = số từ ÷ 2.5; \"Kết thúc\" tính theo thời lượng thật của file vo_N.mp3 đã upload (dài hơn ước tính). \"Khung trống\" = đoạn không có tiếng nói thật, tiếng thật trao áo, chữ trên màn hình hay Act 3a; mỗi VO chừa ≥0.5s đệm ở hai đầu.", "",
+       "Thời gian đọc = số từ ÷ 2.5; \"Kết thúc\" tính theo thời lượng thật của file vo_N.mp3 (bản v3: vo_04–vo_12 cắt từ file ElevenLabs, vo_01–vo_03 từ file cũ; tất cả tăng tốc 1.5x). \"Khung trống\" = đoạn không có tiếng nói thật, tiếng thật trao áo, chữ trên màn hình hay Act 3a; mỗi VO chừa ≥0.5s đệm ở hai đầu.", "",
        "Act (timeline mới): Act 1 0:06–0:41 · Act 2 0:41–1:21 · Act 3a 1:21–1:32 (không VO) · Act 3b 1:32–2:21 · Act 4 2:21–3:01 · Act 5 3:01–3:28 · Khung kết 3:28–3:36", "",
        "## Voice-over", "",
        "| Tên file VO | Bắt đầu | Kết thúc | Khung trống (giây) | Lời VO (nguyên văn) | Số từ | Đọc ước tính (giây) | Thời lượng file thật (giây) | Cảnh đang chiếu |",
