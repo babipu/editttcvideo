@@ -13,7 +13,8 @@ def run(cmd):
 
 # ---------- 3: motion_v1 = graded (shifted +6s, padded) + Remotion overlay ----------
 motion = f"{V3}/motion_v1.mp4"
-run(["ffmpeg", "-y", "-v", "error", "-i", f"{V3}/graded_v1.mp4", "-i", f"{V3}/overlay.mov", "-filter_complex",
+import os
+if not os.path.exists(motion): run(["ffmpeg", "-y", "-v", "error", "-i", f"{V3}/graded_v1.mp4", "-i", f"{V3}/overlay.mov", "-filter_complex",
      f"[0:v]fps={FPS},tpad=start_duration={OFF}:start_mode=clone:stop_duration=8:stop_mode=clone,format=yuv444p[b];"
      f"[b][1:v]overlay=format=yuv444:eof_action=pass,format=yuv420p,trim=duration={TOTAL}[v];"
      f"[0:a]adelay={OFF*1000}:all=1,apad,atrim=duration={TOTAL}[a]",
@@ -42,11 +43,13 @@ vo = ramp_expr(VO_IV, 0.35)
 r3 = ramp_expr(R3_IV, 0.4)
 
 ORIG_DB = f"(-6+5*{r3}-10*{vo})"
-MUSIC_DB = f"(-17-12*{vo}-7*{r3})"
-inputs = ["-i", motion, "-i", f"{V3}/audio/music_sad.wav", "-i", f"{V3}/audio/music_uplift.wav"]
+MUSIC_DB = f"(-8-12*{vo}-7*{r3})"
+SAD = f"{REPO}/Sad Emotional Piano by Cold Cinema [No Copyright Music] _ Hopeful - Cold Cinema _ No Copyright Music.mp3"
+UP = f"{REPO}/Uplifting Orchestra  Inspirational Background Music for Video by ProLuxeStudio - ProLuxeStudio.mp3"
+inputs = ["-i", motion, "-i", SAD, "-i", UP]
 fc = [f"[0:a]volume='pow(10,{ORIG_DB}/20)':eval=frame[orig]",
-      "[1:a]atrim=0:143,afade=t=in:d=3,afade=t=out:st=139.5:d=3[sad]",
-      "[2:a]atrim=0:77,afade=t=in:d=3,afade=t=out:st=69.5:d=7,adelay=139500:all=1[up]",
+      "[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:143,afade=t=in:d=3,afade=t=out:st=139.5:d=3[sad]",
+      "[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:77,afade=t=in:d=3,afade=t=out:st=69.5:d=7,adelay=139500:all=1[up]",
       f"[sad][up]amix=inputs=2:normalize=0,apad,atrim=0:{TOTAL},volume='pow(10,{MUSIC_DB}/20)':eval=frame[mus]"]
 vl = []
 for i, r in enumerate(rows):
