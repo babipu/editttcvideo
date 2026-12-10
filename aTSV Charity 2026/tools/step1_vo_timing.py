@@ -49,8 +49,14 @@ for grp in order:
     t += d
 END_V2 = t
 assert abs(END_V2 - (OFF + 202)) < 1e-6, END_V2
+# v4: 40s of "act 5 02" inserted after ev66 (film 3:18)
+k = next(i for i, sg in enumerate(segs) if 66 in sg["evs"]) + 1
+at = segs[k]["s"]
+for sg in segs[k:]: sg["s"] += 40; sg["e"] += 40
+segs.insert(k, dict(evs=[], s=at, e=at + 40, note="act 5 02 (thêm 40s)", src=[], sin=[], type=["video"]))
+END_V2 += 40
 
-ACTS = {"A1": (6, 41), "A2": (41, 81), "A3a": (81, 92.5), "A3b": (92.5, 141), "A4": (141, 181), "A5": (181, 208)}
+ACTS = {"A1": (6, 41), "A2": (41, 81), "A3a": (81, 92.5), "A3b": (92.5, 141), "A4": (141, 181), "A5": (181, 248)}
 for k, (a, b) in ACTS.items():  # act cuts must land on segment boundaries
     assert any(abs(s["s"] - a) < 1e-6 for s in segs), k
 
@@ -77,13 +83,12 @@ TEXT = [
     (42, 47, q(B["Act 2"]), "Act 2"),
     (108, 112, q(B["Act 3b (Tặng quà)"]), "Act 3b (Tặng quà)"),
     (142, 146, q(B["Act 4"]), "Act 4"),
-    (202, 208, q(B["Act 5 (cuối Act 5, sau khi VO đọc xong)"]), "Act 5"),
+    (242, 248, q(B["Act 5 (cuối Act 5, sau khi VO đọc xong)"]), "Act 5"),
 ]
 endcard = re.findall(r"\"(.+?)\"|`(.+?)`", B["Khung kết"])
 endcard = [a or b for a, b in endcard]  # LET'S..., Be part..., [QR CODE], SCAN TO GIVE
-for (txt, s) in zip(endcard, (208, 209, 210, 210)):
-    TEXT.append((s, 216, txt, "Khung kết"))
-blocked_text = [(a, b, "chữ") for a, b, *_ in TEXT if b <= 208]
+TEXT.append((248, 256, "(ảnh khung kết gây quỹ bạn gửi: JOIN OUR CHARITY FUNDRAISING + QR)", "Khung kết (thay bằng ảnh)"))
+blocked_text = [(a, b, "chữ") for a, b, *_ in TEXT if b <= 248]
 
 # ---------- free windows ----------
 def free_windows():
@@ -135,9 +140,9 @@ if problems: sys.exit("VO không vừa khung:\n" + "\n".join(problems))
 
 def cell(s): return str(s).replace("|", "\\|")
 out = ["# VO TIMING – A LITTLE WARMTH. A BIGGER HOPE.", "",
-       "Timeline mới: bản đồ 0:00–0:06 → rough_v2 (0:06–3:28) → khung kết 3:28–3:36.",
-       "Thời gian đọc = số từ ÷ 2.5; \"Kết thúc\" tính theo thời lượng thật của file vo_N.mp3 (bản v3: vo_04–vo_12 cắt từ file ElevenLabs, vo_01–vo_03 từ file cũ; tất cả tăng tốc 1.5x). \"Khung trống\" = đoạn không có tiếng nói thật, tiếng thật trao áo, chữ trên màn hình hay Act 3a; mỗi VO chừa ≥0.5s đệm ở hai đầu.", "",
-       "Act (timeline mới): Act 1 0:06–0:41 · Act 2 0:41–1:21 · Act 3a 1:21–1:32 (không VO) · Act 3b 1:32–2:21 · Act 4 2:21–3:01 · Act 5 3:01–3:28 · Khung kết 3:28–3:36", "",
+       "Timeline mới: bản đồ 0:00–0:06 → rough_v2 + 40s 'act 5 02' chèn sau 3:18 (0:06–4:08) → khung kết (ảnh) 4:08–4:16.",
+       "Thời gian đọc = số từ ÷ 2.5; \"Kết thúc\" tính theo thời lượng thật của file vo_N.mp3 (bản v3: vo_04–vo_12 cắt từ file ElevenLabs, vo_01–vo_03 từ file cũ; tất cả tăng tốc 1.25x). \"Khung trống\" = đoạn không có tiếng nói thật, tiếng thật trao áo, chữ trên màn hình hay Act 3a; mỗi VO chừa ≥0.5s đệm ở hai đầu.", "",
+       "Act (timeline mới): Act 1 0:06–0:41 · Act 2 0:41–1:21 · Act 3a 1:21–1:32 (không VO) · Act 3b 1:32–2:21 · Act 4 2:21–3:01 · Act 5 3:01–4:08 · Khung kết 4:08–4:16", "",
        "## Voice-over", "",
        "| Tên file VO | Bắt đầu | Kết thúc | Khung trống (giây) | Lời VO (nguyên văn) | Số từ | Đọc ước tính (giây) | Thời lượng file thật (giây) | Cảnh đang chiếu |",
        "|---|---|---|---|---|---|---|---|---|"]

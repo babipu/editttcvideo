@@ -4,7 +4,7 @@ import json, re, subprocess, sys
 
 V3 = "/home/user/edit/v3"
 REPO = "/home/user/editttcvideo"
-TOTAL, OFF, FPS = 216, 6, 25
+TOTAL, OFF, FPS = 256, 6, 25
 
 def run(cmd):
     r = subprocess.run(cmd, capture_output=True, text=True)
@@ -12,11 +12,11 @@ def run(cmd):
     return r.stderr
 
 # ---------- 3: motion_v1 = graded (shifted +6s, padded) + Remotion overlay ----------
-motion = f"{V3}/motion_v1.mp4"
+motion = f"{V3}/motion_v2.mp4"
 import os
-if not os.path.exists(motion): run(["ffmpeg", "-y", "-v", "error", "-i", f"{V3}/graded_v1.mp4", "-i", f"{V3}/overlay.mov", "-filter_complex",
+if not os.path.exists(motion): run(["ffmpeg", "-y", "-v", "error", "-i", f"{V3}/graded_v2.mp4", "-t", "198", "-i", f"{V3}/overlay.mov", "-ss", "198", "-itsoffset", "238", "-i", f"{V3}/overlay.mov", "-filter_complex",
      f"[0:v]fps={FPS},tpad=start_duration={OFF}:start_mode=clone:stop_duration=8:stop_mode=clone,format=yuv444p[b];"
-     f"[b][1:v]overlay=format=yuv444:eof_action=pass,format=yuv420p,trim=duration={TOTAL}[v];"
+     f"[b][1:v]overlay=format=yuv444:eof_action=pass[b1];[b1][2:v]overlay=format=yuv444:eof_action=pass,format=yuv420p,trim=duration={TOTAL}[v];"
      f"[0:a]adelay={OFF*1000}:all=1,apad,atrim=duration={TOTAL}[a]",
      "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
      "-r", str(FPS), "-c:a", "aac", "-b:a", "320k", "-ar", "48000", "-t", str(TOTAL), "-movflags", "+faststart", motion])
@@ -50,7 +50,7 @@ UP = f"{REPO}/Uplifting Orchestra  Inspirational Background Music for Video by P
 inputs = ["-i", motion, "-i", SAD, "-i", UP]
 fc = [f"[0:a]volume='pow(10,{ORIG_DB}/20)*(1-{MUTE})':eval=frame[orig]",
       "[1:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:143,afade=t=in:d=3,afade=t=out:st=139.5:d=3[sad]",
-      "[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:77,afade=t=in:d=3,afade=t=out:st=69.5:d=7,adelay=139500:all=1[up]",
+      "[2:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-16:TP=-2,aresample=48000,atrim=0:117,afade=t=in:d=3,afade=t=out:st=109.5:d=7,adelay=139500:all=1[up]",
       f"[sad][up]amix=inputs=2:normalize=0,apad,atrim=0:{TOTAL},volume='pow(10,{MUSIC_DB}/20)':eval=frame[mus]"]
 vl = []
 for i, r in enumerate(rows):
@@ -68,7 +68,7 @@ st = run(["ffmpeg", "-v", "info", *inputs, "-filter_complex", graph + ";[mix]lou
 meas = json.loads(st[st.rindex("{"): st.rindex("}") + 1])
 ln2 = (f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={meas['input_i']}:measured_TP={meas['input_tp']}:"
        f"measured_LRA={meas['input_lra']}:measured_thresh={meas['input_thresh']}:offset={meas['target_offset']}:linear=true")
-final = f"{V3}/final_v3.mp4"
+final = f"{V3}/final_v4.mp4"
 run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", graph + f";[mix]{ln2},aresample=48000[o]",
      "-map", "0:v", "-map", "[o]", "-c:v", "copy", "-c:a", "aac", "-b:a", "320k", "-ar", "48000",
      "-t", str(TOTAL), "-movflags", "+faststart", final])
